@@ -1,0 +1,23 @@
+# Braucht einen Kalender mit den Abholterminen: calendar.mein_muellkalender
+alias: "Müll: Erinnerung am Vorabend"
+triggers:
+  - trigger: time
+    at: "19:00:00"
+conditions: []
+actions:
+  - action: calendar.get_events
+    target:
+      entity_id: calendar.mein_muellkalender
+    data:
+      start_date_time: "{{ (today_at() + timedelta(days=1)).isoformat() }}"
+      end_date_time: "{{ (today_at() + timedelta(days=2) - timedelta(seconds=1)).isoformat() }}"
+    response_variable: termine
+  - condition: template
+    value_template: "{{ termine['calendar.mein_muellkalender'].events | length > 0 }}"
+  - variables:
+      tonnen: "{{ termine['calendar.mein_muellkalender'].events | map(attribute='summary') | unique | join(' und ') }}"
+  - action: notify.mobile_app_mein_handy
+    data:
+      title: "Müll morgen"
+      message: "Morgen: {{ tonnen }}. Bitte heute Abend rausstellen."
+mode: single

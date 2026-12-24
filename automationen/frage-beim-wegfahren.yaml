@@ -1,0 +1,50 @@
+# Braucht ein eigenes Skript script.mein_alles_aus.
+# car_ui zeigt die Frage auch in Android Auto an.
+alias: "Wegfahren: fragen, ob alles aus soll"
+triggers:
+  - trigger: state
+    entity_id:
+      - person.meine_person_1
+      - person.meine_person_2
+    from: home
+    not_to:
+      - unavailable
+      - unknown
+conditions:
+  - condition: not
+    conditions:
+      - condition: state
+        entity_id:
+          - person.meine_person_1
+          - person.meine_person_2
+        match: any
+        state: home
+  - condition: state
+    entity_id:
+      - light.mein_licht
+      - media_player.mein_fernseher
+    match: any
+    state: "on"
+actions:
+  - variables:
+      knopf: "ALLES_AUS_{{ now().timestamp() | int }}"
+  - action: notify.mobile_app_mein_handy
+    data:
+      title: "Es ist noch etwas an"
+      message: "Soll ich alles ausschalten?"
+      data:
+        car_ui: true
+        tag: wegfahren
+        actions:
+          - action: "{{ knopf }}"
+            title: "Alles aus"
+  - wait_for_trigger:
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "{{ knopf }}"
+    timeout:
+      minutes: 10
+    continue_on_timeout: false
+  - action: script.mein_alles_aus
+mode: single

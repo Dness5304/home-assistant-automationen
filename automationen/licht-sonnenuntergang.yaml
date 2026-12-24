@@ -1,0 +1,35 @@
+alias: "Licht: vor Sonnenuntergang langsam hochdimmen"
+triggers:
+  - trigger: sun
+    event: sunset
+    offset: "-00:15:00"
+conditions:
+  - condition: state
+    entity_id: light.mein_licht
+    state: "off"
+actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.mein_licht
+    data:
+      brightness_pct: 5
+      color_temp_kelvin: 6500
+  - repeat:
+      for_each: [10, 15, 20, 25, 30, 35, 40, 45, 50]
+      sequence:
+        - delay:
+            seconds: 50
+        # Wer das Licht von Hand ausschaltet, soll Ruhe haben
+        - if:
+            - condition: state
+              entity_id: light.mein_licht
+              state: "off"
+          then:
+            - stop: "Von Hand ausgeschaltet"
+        - action: light.turn_on
+          target:
+            entity_id: light.mein_licht
+          data:
+            brightness_pct: "{{ repeat.item }}"
+            color_temp_kelvin: 6500
+mode: single

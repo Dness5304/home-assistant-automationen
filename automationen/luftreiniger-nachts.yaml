@@ -1,0 +1,77 @@
+# Helfer anlegen: input_boolean.luftreiniger_von_automation (Schalter)
+alias: "Luftreiniger: nachts bei schlechter Luft"
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.mein_luftreiniger_pm2_5
+    above: 35
+    for:
+      minutes: 5
+    id: luft_schlecht
+  # Fängt den Fall ab, dass der Wert um 02:00 Uhr schon zu hoch ist
+  - trigger: time
+    at: "02:00:00"
+    id: nacht_start
+  - trigger: numeric_state
+    entity_id: sensor.mein_luftreiniger_pm2_5
+    below: 15
+    for:
+      minutes: 30
+    id: luft_gut
+  - trigger: state
+    entity_id: fan.mein_luftreiniger
+    to: "off"
+    id: geraet_aus
+  - trigger: time
+    at: "07:00:00"
+    id: nacht_ende
+conditions: []
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id:
+              - luft_schlecht
+              - nacht_start
+          - condition: state
+            entity_id: fan.mein_luftreiniger
+            state: "off"
+          - condition: numeric_state
+            entity_id: sensor.mein_luftreiniger_pm2_5
+            above: 35
+          - condition: time
+            after: "02:00:00"
+            before: "07:00:00"
+        sequence:
+          - action: fan.turn_on
+            target:
+              entity_id: fan.mein_luftreiniger
+            data:
+              preset_mode: "Auto"
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.luftreiniger_von_automation
+      - conditions:
+          - condition: trigger
+            id:
+              - luft_gut
+              - nacht_ende
+          - condition: state
+            entity_id: input_boolean.luftreiniger_von_automation
+            state: "on"
+        sequence:
+          - action: fan.turn_off
+            target:
+              entity_id: fan.mein_luftreiniger
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.luftreiniger_von_automation
+      # Von Hand ausgeschaltet: Merker zurücksetzen
+      - conditions:
+          - condition: trigger
+            id: geraet_aus
+        sequence:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.luftreiniger_von_automation
+mode: queued
+max: 5

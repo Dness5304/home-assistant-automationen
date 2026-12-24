@@ -1,0 +1,43 @@
+# Der Ordner /media/klingel muss vorhanden und unter allowlist_external_dirs erlaubt sein.
+alias: "Klingel: Meldung mit Foto"
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.meine_klingel_besucher
+    to: "on"
+    not_from:
+      - unavailable
+      - unknown
+conditions: []
+actions:
+  - variables:
+      datei: "klingel_{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg"
+      marke: "klingel_{{ now().timestamp() | int }}"
+  # Erst sofort melden, das Foto kommt danach
+  - action: notify.mobile_app_mein_handy
+    continue_on_error: true
+    data:
+      title: "Es hat geklingelt"
+      message: "Jemand steht vor der Tür."
+      data:
+        priority: high
+        ttl: 0
+        channel: Klingel
+        tag: "{{ marke }}"
+  - delay: "00:00:01"
+  - action: camera.snapshot
+    continue_on_error: true
+    target:
+      entity_id: camera.meine_klingel
+    data:
+      filename: "/media/klingel/{{ datei }}"
+  - action: notify.mobile_app_mein_handy
+    continue_on_error: true
+    data:
+      title: "Es hat geklingelt"
+      message: "Jemand steht vor der Tür."
+      data:
+        image: "/media/local/klingel/{{ datei }}"
+        channel: Klingel
+        tag: "{{ marke }}"
+        alert_once: true
+mode: single

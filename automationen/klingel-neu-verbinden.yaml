@@ -1,0 +1,39 @@
+# Statt einer festen entry_id reicht hier eine Entität der Klingel als Ziel.
+alias: "Klingel: Verbindung wiederherstellen"
+triggers:
+  - trigger: state
+    entity_id: camera.meine_klingel
+    to: unavailable
+    for:
+      minutes: 10
+  - trigger: time_pattern
+    minutes: "/30"
+conditions:
+  - condition: state
+    entity_id: camera.meine_klingel
+    state: unavailable
+    for:
+      minutes: 10
+actions:
+  - action: homeassistant.reload_config_entry
+    target:
+      entity_id: camera.meine_klingel
+  - delay:
+      minutes: 2
+  - if:
+      - condition: state
+        entity_id: camera.meine_klingel
+        state: unavailable
+    then:
+      - action: persistent_notification.create
+        data:
+          notification_id: klingel_verbindung
+          title: "Klingel nicht erreichbar"
+          message: "Neu laden hat nicht geholfen. Nächster Versuch in höchstens 30 Minuten."
+    else:
+      - action: persistent_notification.create
+        data:
+          notification_id: klingel_verbindung
+          title: "Klingel wieder verbunden"
+          message: "Automatisch neu verbunden um {{ now().strftime('%H:%M') }} Uhr."
+mode: single

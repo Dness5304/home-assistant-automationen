@@ -1,0 +1,36 @@
+# Helfer anlegen: input_boolean.klingel_akku_gewarnt (Schalter)
+alias: "Klingel: Akku niedrig"
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.meine_klingel_batterie
+    below: 20
+    id: niedrig
+  - trigger: numeric_state
+    entity_id: sensor.meine_klingel_batterie
+    above: 30
+    id: geladen
+conditions: []
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: niedrig
+          - condition: state
+            entity_id: input_boolean.klingel_akku_gewarnt
+            state: "off"
+        sequence:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.klingel_akku_gewarnt
+          - action: notify.mobile_app_mein_handy
+            data:
+              title: "Klingel-Akku niedrig"
+              message: "Noch {{ states('sensor.meine_klingel_batterie') }} %, bitte bald aufladen."
+      - conditions:
+          - condition: trigger
+            id: geladen
+        sequence:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.klingel_akku_gewarnt
+mode: single
