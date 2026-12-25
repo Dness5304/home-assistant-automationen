@@ -1,0 +1,40 @@
+# Meldet nur Probleme, keine normalen Wechsel. Für den Trockner die Datei kopieren und die Namen ändern.
+# Die Zustände active und pause stammen von Samsung-Geräten. Andere Hersteller nennen sie anders.
+alias: "Waschmaschine: Meldung bei Problem"
+triggers:
+  - trigger: state
+    entity_id: sensor.meine_waschmaschine_zustand
+    from: active
+    to: pause
+    for:
+      minutes: 10
+    id: pause
+  - trigger: template
+    value_template: >-
+      {{ is_state('sensor.meine_waschmaschine_zustand', 'active')
+         and as_timestamp(states('sensor.meine_waschmaschine_ende'), 0) > 0
+         and now().timestamp() > as_timestamp(states('sensor.meine_waschmaschine_ende'), 0) + 2700 }}
+    id: ueberfaellig
+  - trigger: state
+    entity_id: sensor.meine_waschmaschine_zustand
+    from:
+      - active
+      - pause
+    to: unavailable
+    for:
+      minutes: 15
+    id: offline
+conditions: []
+actions:
+  - action: notify.mobile_app_mein_handy
+    data:
+      title: "Waschmaschine braucht Aufmerksamkeit"
+      message: >-
+        {% if trigger.id == 'pause' %}Seit 10 Minuten mitten im Programm pausiert. Bitte Tür, Flusensieb und Display prüfen.
+        {% elif trigger.id == 'ueberfaellig' %}Läuft 45 Minuten länger als geplant. Vielleicht Unwucht oder ein Problem mit dem Wasser.
+        {% else %}Seit 15 Minuten im laufenden Programm nicht erreichbar. Bitte am Gerät nachsehen.{% endif %}
+      data:
+        tag: "waschmaschine_{{ trigger.id }}"
+    continue_on_error: true
+mode: queued
+max: 4

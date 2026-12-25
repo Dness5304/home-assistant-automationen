@@ -1,0 +1,57 @@
+# Installiert nachts nur kleine Updates und nur nach einer frischen Sicherung.
+# Vereinfachte Fassung: Klein heißt, die Version ist bis auf die letzte Stelle gleich (1.4.2 auf 1.4.3).
+# Home Assistant selbst und das Betriebssystem bleiben hier außen vor.
+# Vorher einrichten: automatische Sicherung unter Einstellungen, System, Backups.
+alias: "Updates: nachts mit Sicherung"
+triggers:
+  - trigger: time
+    at: "04:15:00"
+conditions: []
+actions:
+  - variables:
+      beginn: "{{ now().timestamp() }}"
+      liste: >-
+        {% set aus = ['update.home_assistant_core_update', 'update.home_assistant_operating_system_update'] %}
+        {% set ns = namespace(l=[]) %}
+        {% for s in states.update if s.state == 'on' and s.entity_id not in aus %}
+          {% set alt = (s.attributes.installed_version | string).split('.') %}
+          {% set neu = (s.attributes.latest_version | string).split('.') %}
+          {% if alt | length >= 3 and alt | length == neu | length and alt[:-1] == neu[:-1] %}
+            {% set ns.l = ns.l + [s.entity_id] %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.l }}
+  - condition: template
+    value_template: "{{ liste | length > 0 }}"
+  - action: backup.create_automatic
+    continue_on_error: true
+  - wait_template: >-
+      {{ as_timestamp(states('sensor.backup_last_successful_automatic_backup'), 0) >= beginn }}
+    timeout:
+      minutes: 60
+    continue_on_timeout: true
+  - if:
+      - condition: template
+        value_template: "{{ wait.completed }}"
+    then:
+      - repeat:
+          for_each: "{{ liste }}"
+          sequence:
+            - action: update.install
+              target:
+                entity_id: "{{ repeat.item }}"
+              continue_on_error: true
+      - delay:
+          minutes: 5
+      - action: notify.mobile_app_mein_handy
+        data:
+          title: "Nächtliche Updates"
+          message: >-
+            {% set offen = liste | select('is_state', 'on') | list %}
+            {{ liste | length - offen | length }} installiert, {{ offen | length }} noch offen.
+    else:
+      - action: notify.mobile_app_mein_handy
+        data:
+          title: "Nächtliche Updates"
+          message: "Die Sicherung ist fehlgeschlagen. Es wurde nichts installiert."
+mode: single

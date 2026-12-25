@@ -1,0 +1,18 @@
+# Merkt sich, wann die Wäsche fertig war, ohne Meldung. So lässt sich die Zeit im Dashboard zeigen oder per Sprache abfragen.
+# Helfer anlegen: input_datetime.waschmaschine_fertig (Datum und Uhrzeit)
+alias: "Wäsche: Fertig-Zeit merken"
+triggers:
+  - trigger: state
+    entity_id: sensor.meine_waschmaschine_fortschritt
+    to: finish
+    not_from:
+      - unavailable
+      - unknown
+conditions: []
+actions:
+  - action: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.waschmaschine_fertig
+    data:
+      timestamp: "{{ now().timestamp() }}"
+mode: queued

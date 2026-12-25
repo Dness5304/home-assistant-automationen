@@ -1,0 +1,53 @@
+# Teil 1 von 2: rechnet aus, wann die Kaffeemaschine angehen soll.
+# Vereinfachte Fassung: zählt nur Termine mit Uhrzeit. Mein Original liest Uhrzeiten auch aus dem Titel.
+# Helfer anlegen: input_datetime.kaffeemaschine_naechster_start (Datum und Uhrzeit)
+alias: "Kaffeemaschine: Startzeit aus dem Kalender"
+triggers:
+  - trigger: homeassistant
+    event: start
+  - trigger: event
+    event_type: automation_reloaded
+  - trigger: time_pattern
+    hours: "/2"
+    minutes: "10"
+  - trigger: state
+    entity_id: calendar.mein_kalender
+conditions: []
+actions:
+  - action: calendar.get_events
+    target:
+      entity_id: calendar.mein_kalender
+    data:
+      start_date_time: "{{ today_at('00:00').isoformat() }}"
+      end_date_time: "{{ (today_at('00:00') + timedelta(days=8)).isoformat() }}"
+    response_variable: kalender
+  - variables:
+      # Erster Termin je Tag, zwei Stunden vorher, aber nie vor 04:30 Uhr.
+      start: >-
+        {% set ns = namespace(tage=[], start='') %}
+        {% for ev in kalender['calendar.mein_kalender']['events'] | sort(attribute='start') if 'T' in ev.start %}
+          {% set termin = as_local(as_datetime(ev.start)) %}
+          {% set frueh = termin.replace(hour=4, minute=30, second=0, microsecond=0) %}
+          {% if termin > frueh and termin.date() not in ns.tage %}
+            {% set ns.tage = ns.tage + [termin.date()] %}
+            {% set kaffee = [termin - timedelta(hours=2), frueh] | max %}
+            {% if ns.start == '' and kaffee > now() %}
+              {% set ns.start = kaffee.strftime('%Y-%m-%d %H:%M:%S') %}
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.start }}
+  - condition: template
+    value_template: "{{ start | string | length > 0 }}"
+  # Einen gerade fälligen Start nicht überschreiben.
+  - condition: template
+    value_template: >-
+      {% set alt = as_timestamp(states('input_datetime.kaffeemaschine_naechster_start'), 0) %}
+      {{ not (alt <= now().timestamp() < alt + 300) }}
+  - action: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.kaffeemaschine_naechster_start
+    data:
+      datetime: "{{ start }}"
+mode: single
+max_exceeded: silent

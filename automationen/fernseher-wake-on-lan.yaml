@@ -1,0 +1,27 @@
+# Samsung-Fernseher ohne Cloud einschalten.
+# Vorher anlegen: Integration "Samsung Smart TV" und "Wake on LAN" (erzeugt den Knopf button.mein_fernseher_aufwecken).
+alias: "Fernseher: Einschalten per Wake-on-LAN"
+triggers:
+  - trigger: samsungtv.turn_on
+    entity_id: media_player.mein_fernseher
+conditions: []
+actions:
+  # Die Power-Taste schaltet um. Darum nur senden, wenn der Fernseher sicher aus ist.
+  - if:
+      - condition: state
+        entity_id: media_player.mein_fernseher
+        state: "off"
+      - condition: state
+        entity_id: remote.mein_fernseher
+        state: "off"
+    then:
+      - action: remote.send_command
+        target:
+          entity_id: remote.mein_fernseher
+        data:
+          command: KEY_POWER
+        continue_on_error: true
+  - action: button.press
+    target:
+      entity_id: button.mein_fernseher_aufwecken
+mode: single

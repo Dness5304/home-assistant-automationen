@@ -1,0 +1,33 @@
+# Begrenzt nachts die Lautstärke. Leiser drehen geht immer, angehoben wird nie.
+# grenze ist ein Anteil von 0 bis 1. Den passenden Wert für dein Gerät ausprobieren.
+alias: "Receiver: Nachtlimit Lautstärke"
+variables:
+  grenze: 0.6
+triggers:
+  - trigger: state
+    entity_id: media_player.mein_receiver
+    attribute: volume_level
+  - trigger: state
+    entity_id: media_player.mein_receiver
+    to: "on"
+  - trigger: time
+    at: "22:00:00"
+conditions:
+  - condition: time
+    after: "22:00:00"
+    before: "07:00:00"
+  - condition: state
+    entity_id: media_player.mein_receiver
+    state: "on"
+  - condition: template
+    value_template: "{{ (state_attr('media_player.mein_receiver', 'volume_level') or 0) > grenze }}"
+actions:
+  - delay:
+      seconds: 1
+  - action: media_player.volume_set
+    target:
+      entity_id: media_player.mein_receiver
+    data:
+      volume_level: "{{ grenze }}"
+mode: single
+max_exceeded: silent
