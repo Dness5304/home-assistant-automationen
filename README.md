@@ -2,7 +2,9 @@
 
 Eine Auswahl aus meinen 45 Automationen, umgeschrieben mit neutralen Namen. Jede Datei ist eine einzelne Automation.
 
-Stand: 24.12.2026. Die Originale laufen bei mir. Die neutralen Fassungen sind auf gültiges YAML geprüft, aber nicht einzeln in Home Assistant getestet.
+Stand: 24.12.2026. Die Originale laufen bei mir. Die neutralen Fassungen sind geprüft, aber nicht einzeln im Betrieb getestet. Zwei davon habe ich vereinfacht, das steht dabei.
+
+Alle meine Projekte auf einen Blick: [PROJEKTE.md](PROJEKTE.md)
 
 ## Inhalt
 
@@ -15,6 +17,13 @@ Stand: 24.12.2026. Die Originale laufen bei mir. Die neutralen Fassungen sind au
 | [klingel-akku.yaml](automationen/klingel-akku.yaml) | Warnt einmal bei niedrigem Akku |
 | [licht-sonnenuntergang.yaml](automationen/licht-sonnenuntergang.yaml) | Dimmt das Licht vor Sonnenuntergang langsam hoch |
 | [frage-beim-wegfahren.yaml](automationen/frage-beim-wegfahren.yaml) | Fragt, ob alles aus soll, wenn niemand mehr da ist |
+| [fernseher-wake-on-lan.yaml](automationen/fernseher-wake-on-lan.yaml) | Weckt den Fernseher über das Netzwerk |
+| [receiver-nachtlimit.yaml](automationen/receiver-nachtlimit.yaml) | Begrenzt nachts die Lautstärke des Receivers |
+| [waschmaschine-problem.yaml](automationen/waschmaschine-problem.yaml) | Meldet, wenn die Waschmaschine ein Problem hat |
+| [waesche-fertig-zeit.yaml](automationen/waesche-fertig-zeit.yaml) | Merkt sich, wann die Wäsche fertig ist |
+| [kaffeemaschine-startzeit.yaml](automationen/kaffeemaschine-startzeit.yaml) | Rechnet aus dem ersten Termin die Startzeit aus (vereinfacht) |
+| [kaffeemaschine-einschalten.yaml](automationen/kaffeemaschine-einschalten.yaml) | Schaltet die Kaffeemaschine zur berechneten Zeit ein |
+| [updates-nachts.yaml](automationen/updates-nachts.yaml) | Installiert nachts Updates, wenn ein aktuelles Backup da ist (vereinfacht) |
 
 ## So übernimmst du eine
 
@@ -30,8 +39,14 @@ Stand: 24.12.2026. Die Originale laufen bei mir. Die neutralen Fassungen sind au
 - **`continue_on_error`:** Ist ein Handy nicht erreichbar, bekommen die anderen Geräte die Meldung trotzdem.
 - **Fragen statt schalten:** Beim Wegfahren geht erst etwas aus, wenn ich auf den Knopf drücke.
 
+## Anleitungen
+
+- [Urlaubsschalter](anleitungen/urlaubsschalter.md)
+- [Strom von Waschmaschine und Trockner lokal messen](anleitungen/strommessung-lokal.md)
+- [Fahrtenbuch mit dem Handy](anleitungen/fahrtenbuch.md)
+
 ## Wo es hin soll
 
-Weitere Automationen kommen dazu, zum Beispiel die Kaffeemaschine, die zwei Stunden vor dem ersten Termin angeht.
+Weitere Automationen kommen dazu, sobald sie bei mir zuverlässig laufen und keine privaten Daten mehr enthalten.
 
-Verbesserungen und Fragen gern als Issue.
+Hast du eine davon nachgebaut oder besser gelöst? Schreib es gern als Issue.
