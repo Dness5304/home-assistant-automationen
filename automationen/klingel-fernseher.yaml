@@ -1,0 +1,36 @@
+# Braucht die Integrationen Android TV Notifications und Alexa Media Player.
+alias: "Klingel: Fernseher und Ansage"
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.meine_klingel_besucher
+    to: "on"
+    not_from:
+      - unavailable
+      - unknown
+conditions: []
+actions:
+  # Kurz warten, damit die Kamera ein aktuelles Bild liefert
+  - delay: "00:00:02"
+  - action: nfandroidtv.send_message
+    continue_on_error: true
+    target:
+      entity_id: notify.mein_fire_tv
+    data:
+      title: "Es hat geklingelt"
+      message: "Jemand steht vor der Tür."
+      image:
+        media_content_id: "media-source://camera/camera.meine_klingel"
+        media_content_type: "image/jpeg"
+      transparency: "100%"
+      position: "top-right"
+  - action: notify.alexa_media
+    continue_on_error: true
+    data:
+      target:
+        - media_player.mein_echo
+      message: "Es hat geklingelt."
+      data:
+        type: announce
+        method: speak
+mode: queued
+max: 5
