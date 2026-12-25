@@ -15,6 +15,7 @@ Alle meine Projekte auf einen Blick: [PROJEKTE.md](PROJEKTE.md)
 | [klingel-foto.yaml](automationen/klingel-foto.yaml) | Meldet Besuch sofort und schickt das Foto gleich hinterher |
 | [klingel-neu-verbinden.yaml](automationen/klingel-neu-verbinden.yaml) | Lädt die Klingel neu, wenn sie zehn Minuten nicht erreichbar ist |
 | [klingel-akku.yaml](automationen/klingel-akku.yaml) | Warnt einmal bei niedrigem Akku |
+| [klingel-fernseher.yaml](automationen/klingel-fernseher.yaml) | Zeigt das Kamerabild auf dem Fernseher und sagt an |
 | [licht-sonnenuntergang.yaml](automationen/licht-sonnenuntergang.yaml) | Dimmt das Licht vor Sonnenuntergang langsam hoch |
 | [frage-beim-wegfahren.yaml](automationen/frage-beim-wegfahren.yaml) | Fragt, ob alles aus soll, wenn niemand mehr da ist |
 | [fernseher-wake-on-lan.yaml](automationen/fernseher-wake-on-lan.yaml) | Weckt den Fernseher über das Netzwerk |
@@ -44,6 +45,8 @@ Alle meine Projekte auf einen Blick: [PROJEKTE.md](PROJEKTE.md)
 - [Urlaubsschalter](anleitungen/urlaubsschalter.md)
 - [Strom von Waschmaschine und Trockner lokal messen](anleitungen/strommessung-lokal.md)
 - [Fahrtenbuch mit dem Handy](anleitungen/fahrtenbuch.md)
+- [Dashboard für Handy, Tablet und Fernseher](anleitungen/dashboard.md), mit Bildern
+- [Videoklingel mit Push, Fernseher und Ansage](anleitungen/klingel.md)
 
 ## Wo es hin soll
 

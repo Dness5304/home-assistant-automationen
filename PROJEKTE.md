@@ -15,12 +15,12 @@ Mein Zuhause mit Home Assistant und einem eigenen KI-Gehirn, aufgebaut in rund z
 ## Fertig
 
 **Haus**
-- Home Assistant mit Dashboard für Handy, Tablet und Fernseher
+- [Home Assistant mit Dashboard für Handy, Tablet und Fernseher](anleitungen/dashboard.md)
 - Updates nachts, nur mit aktuellem Backup
 - Urlaubsschalter
 - Kaffeemaschine startet passend zum ersten Termin
 - Strom von Waschmaschine und Trockner lokal gemessen, ohne Hersteller-Cloud
-- Videoklingel mit Push und Ansage
+- [Videoklingel mit Push und Ansage](anleitungen/klingel.md)
 - Lokale Sprachsteuerung
 - Luftreiniger ohne Cloud eingebunden
 - Fernseher über das Netzwerk wecken
