@@ -1,5 +1,7 @@
 # Urlaubsschalter
 
+> Stand 28.12.2026: Der Schalter ist bei mir im Moment nicht richtig eingerichtet. Er schaltet auch Dinge ab, die an bleiben sollen. Bis zur Korrektur bleibt er aus. Die Anleitung beschreibt, wie er gedacht ist.
+
 Ein einziger Schalter sorgt dafür, dass das Haus im Urlaub Ruhe gibt und nichts Großes unbeaufsichtigt passiert.
 
 ## Anlegen
