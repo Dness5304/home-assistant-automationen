@@ -2,9 +2,9 @@
 
 Eine Auswahl aus meinen 45 Automationen, umgeschrieben mit neutralen Namen. Jede Datei ist eine einzelne Automation.
 
-Stand: 24.12.2026. Die Originale laufen bei mir. Die neutralen Fassungen sind geprüft, aber nicht einzeln im Betrieb getestet. Zwei davon habe ich vereinfacht, das steht dabei.
+Stand: 29.12.2026. Die Originale laufen bei mir. Die neutralen Fassungen sind geprüft, aber nicht einzeln im Betrieb getestet. Zwei davon habe ich vereinfacht, das steht dabei.
 
-Alle meine Projekte auf einen Blick: [PROJEKTE.md](PROJEKTE.md)
+Alle meine Projekte auf einen Blick: [PROJEKTE.md im Repo KI-Gehirn](https://github.com/Dness5304/ki-gehirn-nas/blob/main/PROJEKTE.md)
 
 ## Inhalt
 
