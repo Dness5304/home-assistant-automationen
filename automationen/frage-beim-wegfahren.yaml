@@ -1,5 +1,8 @@
-# Braucht ein eigenes Skript script.mein_alles_aus.
+# Braucht kein eigenes Skript mehr: Der Knopf schaltet nur die Geräte aus, die in der Meldung stehen.
 # car_ui zeigt die Frage auch in Android Auto an.
+# Stand 29.12.2026: Die Meldung nennt die Geräte, die noch laufen. Ein Gerät, das absichtlich
+# an bleiben soll (hier media_player.mein_geraet_bleibt_an), wird nie gemeldet und nie ausgeschaltet.
+# Das Licht zählt vor 22 Uhr nicht mit, weil es abends sowieso an ist.
 alias: "Wegfahren: fragen, ob alles aus soll"
 triggers:
   - trigger: state
@@ -10,6 +13,17 @@ triggers:
     not_to:
       - unavailable
       - unknown
+variables:
+  gemeldete_geraete: >-
+    {%- set ns = namespace(l=[]) -%}
+    {%- for e in ['light.mein_licht', 'media_player.mein_fernseher'] -%}
+      {%- if is_state(e, 'on')
+          and e not in ['media_player.mein_geraet_bleibt_an']
+          and not (e == 'light.mein_licht' and now().hour < 22) -%}
+        {%- set ns.l = ns.l + [e] -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {{ ns.l }}
 conditions:
   - condition: not
     conditions:
@@ -19,25 +33,26 @@ conditions:
           - person.meine_person_2
         match: any
         state: home
-  - condition: state
-    entity_id:
-      - light.mein_licht
-      - media_player.mein_fernseher
-    match: any
-    state: "on"
+  - condition: template
+    value_template: "{{ gemeldete_geraete | length > 0 }}"
 actions:
   - variables:
       knopf: "ALLES_AUS_{{ now().timestamp() | int }}"
   - action: notify.mobile_app_mein_handy
     data:
-      title: "Es ist noch etwas an"
-      message: "Soll ich alles ausschalten?"
+      title: "Zuhause noch an?"
+      message: >-
+        {%- set namen = namespace(l=[]) -%}
+        {%- for e in gemeldete_geraete -%}
+          {%- set namen.l = namen.l + [state_attr(e, 'friendly_name') or e] -%}
+        {%- endfor -%}
+        Niemand mehr daheim, aber es läuft noch: {{ namen.l | join(', ') }}. Ausschalten?
       data:
         car_ui: true
         tag: wegfahren
         actions:
           - action: "{{ knopf }}"
-            title: "Alles aus"
+            title: "Ausschalten"
   - wait_for_trigger:
       - trigger: event
         event_type: mobile_app_notification_action
@@ -46,5 +61,22 @@ actions:
     timeout:
       minutes: 10
     continue_on_timeout: false
-  - action: script.mein_alles_aus
+  - if:
+      - condition: template
+        value_template: "{{ 'light.mein_licht' in gemeldete_geraete and is_state('light.mein_licht', 'on') }}"
+    then:
+      - action: light.turn_off
+        target:
+          entity_id: light.mein_licht
+        data:
+          transition: 2
+        continue_on_error: true
+  - if:
+      - condition: template
+        value_template: "{{ 'media_player.mein_fernseher' in gemeldete_geraete and is_state('media_player.mein_fernseher', 'on') }}"
+    then:
+      - action: media_player.turn_off
+        target:
+          entity_id: media_player.mein_fernseher
+        continue_on_error: true
 mode: single
