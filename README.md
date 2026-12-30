@@ -2,7 +2,7 @@
 
 Eine Auswahl aus meinen 45 Automationen, umgeschrieben mit neutralen Namen. Jede Datei ist eine einzelne Automation.
 
-Stand: 29.12.2026. Die Originale laufen bei mir. Die neutralen Fassungen sind geprüft, aber nicht einzeln im Betrieb getestet. Zwei davon habe ich vereinfacht, das steht dabei.
+Stand: 30.12.2026. Die Originale laufen bei mir. Die neutralen Fassungen sind geprüft, aber nicht einzeln im Betrieb getestet. Zwei davon habe ich vereinfacht, das steht dabei.
 
 Alle meine Projekte auf einen Blick: [PROJEKTE.md im Repo KI-Gehirn](https://github.com/Dness5304/ki-gehirn-nas/blob/main/PROJEKTE.md)
 
@@ -17,7 +17,7 @@ Alle meine Projekte auf einen Blick: [PROJEKTE.md im Repo KI-Gehirn](https://git
 | [klingel-akku.yaml](automationen/klingel-akku.yaml) | Warnt einmal bei niedrigem Akku |
 | [klingel-fernseher.yaml](automationen/klingel-fernseher.yaml) | Zeigt das Kamerabild auf dem Fernseher und sagt an |
 | [licht-sonnenuntergang.yaml](automationen/licht-sonnenuntergang.yaml) | Dimmt das Licht vor Sonnenuntergang langsam hoch |
-| [frage-beim-wegfahren.yaml](automationen/frage-beim-wegfahren.yaml) | Fragt, ob alles aus soll, wenn niemand mehr da ist |
+| [frage-beim-wegfahren.yaml](automationen/frage-beim-wegfahren.yaml) | Nennt beim Wegfahren die Geräte, die noch an sind, und schaltet nach Bestätigung nur diese aus |
 | [fernseher-wake-on-lan.yaml](automationen/fernseher-wake-on-lan.yaml) | Weckt den Fernseher über das Netzwerk |
 | [receiver-nachtlimit.yaml](automationen/receiver-nachtlimit.yaml) | Begrenzt nachts die Lautstärke des Receivers |
 | [waschmaschine-problem.yaml](automationen/waschmaschine-problem.yaml) | Meldet, wenn die Waschmaschine ein Problem hat |
@@ -38,7 +38,7 @@ Alle meine Projekte auf einen Blick: [PROJEKTE.md im Repo KI-Gehirn](https://git
 - **Merker:** Der Luftreiniger geht nur automatisch aus, wenn die Automation ihn auch eingeschaltet hat. Schalte ich ihn von Hand ein, bleibt er an.
 - **Zwei Nachrichten mit demselben `tag`:** Die Klingel meldet sich sofort. Das Foto ersetzt danach die erste Nachricht, ohne noch einmal zu klingeln.
 - **`continue_on_error`:** Ist ein Handy nicht erreichbar, bekommen die anderen Geräte die Meldung trotzdem.
-- **Fragen statt schalten:** Beim Wegfahren geht erst etwas aus, wenn ich auf den Knopf drücke.
+- **Fragen statt schalten:** Beim Wegfahren geht erst etwas aus, wenn ich auf den Knopf drücke, und dann nur das, was in der Meldung steht.
 
 ## Anleitungen
 
